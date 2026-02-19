@@ -1,4 +1,4 @@
-import { IsBoolean, IsNotEmpty, IsString, MaxLength, Min, MinLength } from "class-validator";
+import { IsBoolean, IsInt, IsNotEmpty, IsNumber, IsString, MaxLength, Min, MinLength } from "class-validator";
 
 export class CreateTaskDto {
     @IsString()
@@ -11,9 +11,16 @@ export class CreateTaskDto {
     @IsNotEmpty()
     @MinLength(10)
     @MaxLength(500)
-    descripcion: string;
+    description: string;
 
     @IsBoolean()
     @IsNotEmpty()
     priority: boolean;
+
+    @IsNumber()
+    @IsInt()
+    user_id: number;
 }
+
+//! npm i pg
+//! npm i @types/pg -D

@@ -1,9 +1,12 @@
-import { Module } from '@nestjs/common';
-import { TareaController } from './tarea.controller';
-import { TareaService } from './tarea.service';
+import { Module } from "@nestjs/common";
+import { TaskService } from './tarea.service';
+import { TaskController } from './tarea.controller';
+import { databaseProviders } from '../../../common/providers/database.provider';
 
 @Module({
-  controllers: [TareaController],
-  providers: [TareaService],
+    controllers: [TaskController],
+    providers: [
+        TaskService, databaseProviders[0] 
+    ],
 })
-export class TareaModule {}
+export class TaskModule {}

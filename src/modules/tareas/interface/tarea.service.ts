@@ -1,48 +1,53 @@
-import { Injectable } from '@nestjs/common';
-import { CreateTaskDto } from '../dto/create-task-dto';
+import { Inject, Injectable } from "@nestjs/common";
+import { CreateTaskDto } from './../dto/create-task-dto';
+import { Client } from "pg";
 
 @Injectable()
-export class TareaService {
-  private tasks: any[] = [];
+export class TaskService {
 
-  public getTasks(): any[] {
-    return this.tasks;
-  }
-  public getTaskById(id: number): any {
-    var task = this.tasks.find( (data) => data.id == id);
+    constructor(
+        @Inject('DATABASE_CONNECTION') private db: Client
+    ) { }
+    // Creacion variable task(tareas)
+    private tasks: any[] = [];
 
-    return task;
-  }
+    public async getTasks(): Promise<any[]> {
+        const query = `SELECT * FROM task;`;
+        const result = await this.db.query(query);
 
-  public insertTask(task: CreateTaskDto): any {
-    var id = this.tasks.length + 1;
-    var position = this.tasks.push({
-      ...task,
-      id,
-    });
-    //task.id = id;
+        return result.rows;
+    }
 
-    return this.tasks[position -1];
-  }
+    public async getTaskById(id: number): Promise<any> {
+        const query = `SELECT * FROM task WHERE id = ${id};`;
+        const result = await this.db.query(query);
 
-  public updateTask(id: number, task: any): any {
-    const taskUpdated = this.tasks.map((data) => {
-      if (data.id == id){
-        if (task.name) data.name = task.name;
-        if (task.descripcion) data.descripcion = task.descripcion;
-        if (task.priority !=null) data.priority = task.priority
+        return result.rows;
+    }
 
-        return data;
-      }
-      return taskUpdated;
-    });
-    return task;
-  }
+    public async insertTask(task: CreateTaskDto): Promise<any> {
+        const query = `INSERT INTO task (name, description, priority, user_id) VALUES ('${task.name}', '${task.description}', ${task.priority}, ${ task.user_id }) RETURNING *;`
+        console.log(query);
+        const result = await this.db.query(query)
+        return result.rows;
+    }
 
-  public deleteTask(id: number): string {
-    const array = this.tasks.filter(data => data.id !=id);
-    this.tasks = array;
+    public async updateTask(id: number, task: any): Promise<any> {
+        const query = 
+        `UPDATE task 
+        SET name = '${task.name}', 
+        description = '${task.description}', 
+        priority = ${task.priority} 
+        WHERE id = ${id} 
+        RETURNING *;
+        `
+        const result = await this.db.query(query);
+        return result.rows[0];
+    };
 
-    return `Eliminando la tarea ${id}`;
-  }
+    public deleteTask(id: number): string {
+        const array = this.tasks.filter((data) => data.id != id)
+        this.tasks = array;
+        return `Task Deleted`;
+    }
 }
