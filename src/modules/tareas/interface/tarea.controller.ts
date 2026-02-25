@@ -1,46 +1,54 @@
-import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, ParseIntPipe, Post, Put } from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpCode, HttpException, HttpStatus, Param, ParseIntPipe, Post, Put } from "@nestjs/common";
 import { TaskService } from "./tarea.service";
 import { CreateTaskDto } from './../dto/create-task-dto';
+import { UpdateTaskDto } from "../dto/update.-task.dto";
+import { ApiOperation, ApiParam, ApiTags } from "@nestjs/swagger";
 
-@Controller("api/task")
-export class TaskController {
-    constructor(private readonly taskSvc: TaskService) { }
-
-    //? http://localhost:3000/api/task
+@ApiTags('task')
+@Controller('api/task')
+export class TaskController{
+    constructor(private readonly tareaService: TaskService) { }
+    
     @Get()
-    public async getTasks(): Promise<any[]> {
-        return await this.taskSvc.getTasks();
+    @ApiOperation({ summary: 'Lista de las tareas disponibles' })
+    public async getTasks():Promise<any[]>{
+        return await this.tareaService.getTasks();
     }
 
     // %27%20OR%20%271%27=%271
     // ' OR '1' = '1
-    // UNION SELECT * FROM users 
-    //! GET http://localhost:3000/api/task/1
-    // ParseIntPipe -> Valida que el parametro sea solo un numero entero.
+    // ' UNION SELECT * FROM users
+    //! GET http:localhost:3000/api/task
     @Get(":id")
-    public async getTaskById(@Param('id', ParseIntPipe) id: number): Promise<any> {
-        var task = await this.taskSvc.getTaskById(id);
+    public async getTaskById(@Param("id", ParseIntPipe) id: number): Promise<any>{
+        let task = await this.tareaService.getTaskById(id);
 
-        if (task && task.length > 0) return task;
-        else throw new HttpException("Task not found", HttpStatus.NOT_FOUND)
-
+        if(task) return task;
+        else throw new HttpException("Task Not Found",HttpStatus.NOT_FOUND);
+            
     }
 
-    //* POST http://localhost:3000/api/task/
+    //* PosT http:localhost:3000/api/task
     @Post()
-    public async insertTask(@Body() task: CreateTaskDto): Promise<any> {
-        return await this.taskSvc.insertTask(task)
+    public async insertTask(@Body() task:CreateTaskDto):Promise<any>{
+        return await this.tareaService.insertTask(task);
     }
-
-    //! PUT http://localhost:3000/api/task/:id
+    
+    //! PUT http:localhost:3000/api/task
     @Put(":id")
-    public updateTask(@Param('id', ParseIntPipe) id: number, @Body() task: any): any {
-        return this.taskSvc.updateTask(id, task);
+    public async updateTask(@Param("id", ParseIntPipe) id: number, @Body() task:UpdateTaskDto): Promise<any>{
+        return await this.tareaService.updateTask(id, task);
     }
 
-    //? DELETE http://localhost:3000/api/task/:id
+    //! Delete http:localhost:3000/api/task:id
     @Delete(":id")
-    public deleteTask(@Param('id', ParseIntPipe) id: number) {
-        return this.taskSvc.deleteTask(id)
+    @HttpCode(HttpStatus.OK)
+    public async deleteTask(@Param("id", ParseIntPipe) id:number): Promise<boolean>{
+        const result = await this.tareaService.deleteTask(id);
+        if(!result)
+            throw new HttpException("No se puede eliminar la tarea", HttpStatus.INTERNAL_SERVER_ERROR)
+        return result;
     }
+
+    
 }

@@ -1,6 +1,8 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { CreateTaskDto } from './../dto/create-task-dto';
 import { Client } from "pg";
+import { Task } from "../entity/task.entity";
+import { UpdateTaskDto } from "../dto/update.-task.dto";
 
 @Injectable()
 export class TaskService {
@@ -11,18 +13,18 @@ export class TaskService {
     // Creacion variable task(tareas)
     private tasks: any[] = [];
 
-    public async getTasks(): Promise<any[]> {
-        const query = `SELECT * FROM task;`;
+    public async getTasks(): Promise<Task[]> {
+        const query = `SELECT * FROM task order by id;`;
         const result = await this.db.query(query);
 
         return result.rows;
     }
 
-    public async getTaskById(id: number): Promise<any> {
+    public async getTaskById(id: number): Promise<Task> {
         const query = `SELECT * FROM task WHERE id = ${id};`;
         const result = await this.db.query(query);
 
-        return result.rows;
+        return result.rows[0];
     }
 
     public async insertTask(task: CreateTaskDto): Promise<any> {
@@ -32,22 +34,31 @@ export class TaskService {
         return result.rows;
     }
 
-    public async updateTask(id: number, task: any): Promise<any> {
-        const query = 
-        `UPDATE task 
-        SET name = '${task.name}', 
-        description = '${task.description}', 
-        priority = ${task.priority} 
-        WHERE id = ${id} 
-        RETURNING *;
-        `
-        const result = await this.db.query(query);
-        return result.rows[0];
-    };
+    public async updateTask(id:number, taskUpdate: UpdateTaskDto): Promise<any>{
+            
+            const task = await this.getTaskById(id);
+            task.name = taskUpdate.name ?? task.name;
+            task.description = taskUpdate.description ?? task.description;
+            task.priority = taskUpdate.priority ?? task.priority;
+            
+            const query = `
+            UPDATE public.task
+            SET name = '${task.name}',
+            description = '${task.description}',
+            priority = '${task.priority}'
+            WHERE id = ${id}
+            RETURNING *
+            `;
+            const result = await this.db.query(query);
 
-    public deleteTask(id: number): string {
-        const array = this.tasks.filter((data) => data.id != id)
-        this.tasks = array;
-        return `Task Deleted`;
+            return result.rows[0];
+        }
+
+    public async deleteTask(id: number): Promise<boolean> {
+        const sql = `DELETE FROM task WHERE id = ${id}`;
+        const result = await this.db.query(sql);
+        console.log(result);
+
+        return result.rowCount! > 0;
     }
 }

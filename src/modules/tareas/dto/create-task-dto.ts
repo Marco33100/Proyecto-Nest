@@ -18,7 +18,6 @@ export class CreateTaskDto {
     priority: boolean;
 
     @IsNumber()
-    @IsInt()
     user_id: number;
 }
 

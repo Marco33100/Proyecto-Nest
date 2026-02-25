@@ -5,7 +5,7 @@ import { AuthService } from './auth.service';
 export class AuthController {
   constructor(private readonly authSvc: AuthService) {}
 
-  @Get('')
+  @Get('api')
   public logIn(): string {
     return this.authSvc.logIn();
   }
