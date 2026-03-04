@@ -44,10 +44,12 @@ export class TaskController{
     @Delete(":id")
     @HttpCode(HttpStatus.OK)
     public async deleteTask(@Param("id", ParseIntPipe) id:number): Promise<boolean>{
-        const result = await this.tareaService.deleteTask(id);
-        if(!result)
-            throw new HttpException("No se puede eliminar la tarea", HttpStatus.INTERNAL_SERVER_ERROR)
-        return result;
+        try{
+            await this.tareaService.deleteTask(id);
+        }catch(error){
+            throw new HttpException("Task Not Found",HttpStatus.NOT_FOUND);
+        }
+        return true;
     }
 
     

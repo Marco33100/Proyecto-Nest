@@ -1,0 +1,52 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { Client } from 'pg';
+import { PrismaService } from 'src/prisma.service';
+import { CreateUserDto } from './../dto/create-user-dto'; 
+import { UpdateUserDto } from '../dto/update-user-dto'; 
+
+@Injectable()
+export class UsersService {
+
+    constructor(
+        @Inject('DATABASE_CONNECTION') private db: Client, 
+        private prisma: PrismaService
+    ) { }
+
+    public async getUsers(): Promise<any[]> {
+        const users = await this.prisma.user.findMany({
+            include: { tasks: true } 
+        });
+        return users;
+    }
+
+    public async getUserById(id: number): Promise<any> {
+        const user = await this.prisma.user.findUniqueOrThrow({
+            where: { id: id },
+            include: { tasks: true }
+        });
+        return user;
+    }
+
+    public async insertUser(user: CreateUserDto): Promise<any> {
+        const newUser = await this.prisma.user.create({
+            data: user
+        });
+        return newUser;
+    }
+
+    public async updateUser(id: number, userUpdated: UpdateUserDto): Promise<any> {
+        const user = await this.prisma.user.update({
+            where: { id },
+            data: userUpdated
+        });
+        return user;
+    }
+
+    public async deleteUser(id: number): Promise<boolean> {
+        const user = await this.prisma.user.delete({
+            where: { id }
+        });
+
+        return user ? true : false;
+    }
+}

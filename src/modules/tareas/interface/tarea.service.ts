@@ -3,62 +3,51 @@ import { CreateTaskDto } from './../dto/create-task-dto';
 import { Client } from "pg";
 import { Task } from "../entity/task.entity";
 import { UpdateTaskDto } from "../dto/update.-task.dto";
+import { Prisma } from "@prisma/client";
+import { PrismaService } from "src/prisma.service";
 
 @Injectable()
 export class TaskService {
 
     constructor(
-        @Inject('DATABASE_CONNECTION') private db: Client
+        @Inject('DATABASE_CONNECTION') private db: Client,
+        private prisma: PrismaService
     ) { }
     // Creacion variable task(tareas)
     private tasks: any[] = [];
 
-    public async getTasks(): Promise<Task[]> {
-        const query = `SELECT * FROM task order by id;`;
-        const result = await this.db.query(query);
-
-        return result.rows;
+    public async getTasks(): Promise<any[]> {
+        const task = await this.prisma.task.findMany();
+        return task;
     }
 
-    public async getTaskById(id: number): Promise<Task> {
-        const query = `SELECT * FROM task WHERE id = ${id};`;
-        const result = await this.db.query(query);
-
-        return result.rows[0];
+    public async getTaskById(id: number): Promise<any> {
+        const task = await this.prisma.task.findUniqueOrThrow({ 
+        where: { id: id }
+     });
+        return task;
     }
 
     public async insertTask(task: CreateTaskDto): Promise<any> {
-        const query = `INSERT INTO task (name, description, priority, user_id) VALUES ('${task.name}', '${task.description}', ${task.priority}, ${ task.user_id }) RETURNING *;`
-        console.log(query);
-        const result = await this.db.query(query)
-        return result.rows;
+        const newTask = await this.prisma.task.create({
+            data: task
+        });
+        return newTask;
     }
 
-    public async updateTask(id:number, taskUpdate: UpdateTaskDto): Promise<any>{
-            
-            const task = await this.getTaskById(id);
-            task.name = taskUpdate.name ?? task.name;
-            task.description = taskUpdate.description ?? task.description;
-            task.priority = taskUpdate.priority ?? task.priority;
-            
-            const query = `
-            UPDATE public.task
-            SET name = '${task.name}',
-            description = '${task.description}',
-            priority = '${task.priority}'
-            WHERE id = ${id}
-            RETURNING *
-            `;
-            const result = await this.db.query(query);
-
-            return result.rows[0];
+    public async updateTask(id:number, taskUpdated: UpdateTaskDto): Promise<any>{
+          const task = await this.prisma.task.update({
+            where: { id },
+            data: taskUpdated
+          });
+          return task; 
         }
 
     public async deleteTask(id: number): Promise<boolean> {
-        const sql = `DELETE FROM task WHERE id = ${id}`;
-        const result = await this.db.query(sql);
-        console.log(result);
+        const task = await this.prisma.task.delete({
+            where: { id }
+        });
 
-        return result.rowCount! > 0;
+        return task ? true : false;
     }
 }
