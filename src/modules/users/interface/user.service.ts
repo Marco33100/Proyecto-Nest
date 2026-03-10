@@ -1,20 +1,28 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { Client } from 'pg';
 import { PrismaService } from 'src/prisma.service';
-import { CreateUserDto } from './../dto/create-user-dto'; 
-import { UpdateUserDto } from '../dto/update-user-dto'; 
+import { CreateUserDto } from './../dto/create-user-dto';
+import { UpdateUserDto } from '../dto/update-user-dto';
 
 @Injectable()
 export class UsersService {
 
     constructor(
-        @Inject('DATABASE_CONNECTION') private db: Client, 
+        @Inject('DATABASE_CONNECTION') private db: Client,
         private prisma: PrismaService
     ) { }
 
     public async getUsers(): Promise<any[]> {
         const users = await this.prisma.user.findMany({
-            include: { tasks: true } 
+            orderBy: [{ id: 'asc' }],
+            select: {
+                id: true,
+                name: true,
+                lastname: true,
+                username: true,
+                password: true,
+                created_at: true,
+            }
         });
         return users;
     }
@@ -22,14 +30,29 @@ export class UsersService {
     public async getUserById(id: number): Promise<any> {
         const user = await this.prisma.user.findUniqueOrThrow({
             where: { id: id },
-            include: { tasks: true }
+            select: {
+                id: true,
+                name: true,
+                lastname: true,
+                username: true,
+                password: true,
+                created_at: true,
+            }
         });
         return user;
     }
 
     public async insertUser(user: CreateUserDto): Promise<any> {
         const newUser = await this.prisma.user.create({
-            data: user
+            data: user,
+            select: {
+                id: true,
+                name: true,
+                lastname: true,
+                username: true,
+                password: true,
+                created_at: true,
+            }
         });
         return newUser;
     }
@@ -37,7 +60,15 @@ export class UsersService {
     public async updateUser(id: number, userUpdated: UpdateUserDto): Promise<any> {
         const user = await this.prisma.user.update({
             where: { id },
-            data: userUpdated
+            data: userUpdated,
+            select: {
+                id: true,
+                name: true,
+                lastname: true,
+                username: true,
+                password: true,
+                created_at: true,
+            }
         });
         return user;
     }

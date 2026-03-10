@@ -1,31 +1,34 @@
-import { Controller, Get, Post, Body, Param, Put, Delete, ParseIntPipe, HttpException, HttpStatus, HttpCode } from '@nestjs/common';import { UsersService } from './user.service';
+import { Controller, Get, Post, Body, Param, Put, Delete, ParseIntPipe, HttpException, HttpStatus, HttpCode } from '@nestjs/common'; import { UsersService } from './user.service';
 import { ApiBody, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { CreateUserDto } from './../dto/create-user-dto';
-import { UpdateUserDto } from '../dto/update-user-dto'; 
+import { UpdateUserDto } from '../dto/update-user-dto';
+import { UtilService } from 'src/common/services/util.service';
 
 
 @ApiTags('user')
 @Controller('api/user')
 export class UserController {
-  constructor(private readonly userService: UsersService) {}
+  constructor(private readonly userService: UsersService,
+    private readonly utilService: UtilService
+  ) { }
 
   @Post()
   @ApiOperation({ summary: 'Crear usuario' })
-  async signupUser(@Body() userData: CreateUserDto) {
-    return this.userService.insertUser(userData);
+  public async insertUser(@Body() user: CreateUserDto) {
+    const encryptedPassword = await this.utilService.hashPassword(user.password);
+    user.password = encryptedPassword;
+    return await this.userService.insertUser(user);
   }
 
   @Get()
   @ApiOperation({ summary: 'Obtener todos los usuarios' })
-  async getUsers() {
+  public async getUsers() {
     return this.userService.getUsers();
   }
 
-  // --- LOS NUEVOS MÉTODOS EMPIEZAN AQUÍ ---
-
   @Get(':id')
   @ApiOperation({ summary: 'Obtener un usuario por su ID' })
-  async getUserById(@Param('id', ParseIntPipe) id: number) {
+  public async getUserById(@Param('id', ParseIntPipe) id: number) {
     try {
       return await this.userService.getUserById(id);
     } catch (error) {
@@ -35,8 +38,8 @@ export class UserController {
 
   @Put(':id')
   @ApiOperation({ summary: 'Actualizar un usuario' })
-  async updateUser(
-    @Param('id', ParseIntPipe) id: number, 
+  public async updateUser(
+    @Param('id', ParseIntPipe) id: number,
     @Body() userUpdate: UpdateUserDto
   ) {
     try {
@@ -49,7 +52,7 @@ export class UserController {
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Eliminar un usuario' })
-  async deleteUser(@Param('id', ParseIntPipe) id: number) {
+  public async deleteUser(@Param('id', ParseIntPipe) id: number): Promise<boolean> {
     try {
       await this.userService.deleteUser(id);
       return true;
