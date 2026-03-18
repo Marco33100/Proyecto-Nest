@@ -3,6 +3,7 @@ import { Client } from 'pg';
 import { PrismaService } from 'src/prisma.service';
 import { CreateUserDto } from './../dto/create-user-dto';
 import { UpdateUserDto } from '../dto/update-user-dto';
+import { User } from '@prisma/client';
 
 @Injectable()
 export class UsersService {
@@ -12,9 +13,11 @@ export class UsersService {
         private prisma: PrismaService
     ) { }
 
-    public async getUsers(): Promise<any[]> {
-        const users = await this.prisma.user.findMany({
-            orderBy: [{ id: 'asc' }],
+    public async getUsers(id: number): Promise<User[] | any> {
+        return this.prisma.user.findMany({
+            orderBy: {
+                id: 'asc'
+            },
             select: {
                 id: true,
                 name: true,
@@ -22,9 +25,13 @@ export class UsersService {
                 username: true,
                 password: true,
                 created_at: true,
+            },
+            where: {
+                id: {
+                    not: id
+                }
             }
         });
-        return users;
     }
 
     public async getUserById(id: number): Promise<any> {

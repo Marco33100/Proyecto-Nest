@@ -1,8 +1,11 @@
-import { Controller, Get, Post, Body, Param, Put, Delete, ParseIntPipe, HttpException, HttpStatus, HttpCode } from '@nestjs/common'; import { UsersService } from './user.service';
+import { Controller, Get, Post, Body, Param, Put, Delete, ParseIntPipe, HttpException, HttpStatus, HttpCode, Req } from '@nestjs/common'; import { UsersService } from './user.service';
 import { ApiBody, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { CreateUserDto } from './../dto/create-user-dto';
 import { UpdateUserDto } from '../dto/update-user-dto';
 import { UtilService } from 'src/common/services/util.service';
+import { AuthGuard } from 'src/common/guards/auth.guard';
+import { UseGuards } from '@nestjs/common';
+import { User } from '@prisma/client';
 
 
 @ApiTags('user')
@@ -20,12 +23,17 @@ export class UserController {
     return await this.userService.insertUser(user);
   }
 
+  @UseGuards(AuthGuard)
   @Get()
   @ApiOperation({ summary: 'Obtener todos los usuarios' })
-  public async getUsers() {
-    return this.userService.getUsers();
+  public async getUsers(@Req() request: any): Promise<User[]> {
+    const { id } = request['user']
+    console.log("Usuario: ", id);
+
+    return await this.userService.getUsers(id);
   }
 
+  @UseGuards(AuthGuard)
   @Get(':id')
   @ApiOperation({ summary: 'Obtener un usuario por su ID' })
   public async getUserById(@Param('id', ParseIntPipe) id: number) {
@@ -36,6 +44,7 @@ export class UserController {
     }
   }
 
+  @UseGuards(AuthGuard)
   @Put(':id')
   @ApiOperation({ summary: 'Actualizar un usuario' })
   public async updateUser(
@@ -49,6 +58,7 @@ export class UserController {
     }
   }
 
+  @UseGuards(AuthGuard)
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Eliminar un usuario' })

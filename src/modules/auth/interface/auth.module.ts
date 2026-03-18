@@ -3,6 +3,7 @@ import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { JwtModule } from '@nestjs/jwt';
 import { UtilService } from 'src/common/services/util.service';
+import { PrismaService } from 'src/prisma.service';
 
 @Module({
   imports: [
@@ -13,6 +14,6 @@ import { UtilService } from 'src/common/services/util.service';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, UtilService],
+  providers: [AuthService, UtilService, PrismaService],
 })
 export class AuthModule { }

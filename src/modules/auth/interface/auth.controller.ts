@@ -4,7 +4,7 @@ import { ApiOperation } from '@nestjs/swagger';
 import { AuthDto } from '../dto/AuthDto';
 import { UtilService } from 'src/common/services/util.service';
 
-@Controller('')
+@Controller('api/auth')
 export class AuthController {
   constructor(private readonly authSvc: AuthService,
     private readonly utilSvc: UtilService
@@ -24,7 +24,7 @@ export class AuthController {
       throw new UnauthorizedException('El usuario y/o contraseña son incorrectos');
     }
 
-    if (!await this.utilSvc.checkPassword(password, user.password)) {
+    if (await this.utilSvc.checkPassword(password, user.password)) {
       // TODO: Obtener la informacion a enviar
       const { password, ...payload } = user
 
