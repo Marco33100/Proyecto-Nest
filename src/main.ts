@@ -3,6 +3,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { AllExceptionsFilter } from './common/filters/http-exceptions.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -11,6 +12,8 @@ async function bootstrap() {
   transform: true, 
   forbidNonWhitelisted: true
   }));
+
+  app.useGlobalFilters(new AllExceptionsFilter());
 //Configuracion de swagger
   const config = new DocumentBuilder()
     .setTitle('API con vulnerabilidades de seguridad')

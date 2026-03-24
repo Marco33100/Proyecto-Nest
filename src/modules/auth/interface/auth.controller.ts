@@ -1,8 +1,9 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, UnauthorizedException } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { ApiOperation } from '@nestjs/swagger';
 import { AuthDto } from '../dto/AuthDto';
 import { UtilService } from 'src/common/services/util.service';
+import { AuthGuard } from 'src/common/guards/auth.guard';
 
 @Controller('api/auth')
 export class AuthController {
@@ -42,8 +43,12 @@ export class AuthController {
   }
 
   @Get("me")
+  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Extrae el ID del usuario desde el token y busca la informacion' })
-  public async GetProfile() { }
+  public async GetProfile(@Req() request: any) {
+    const user = request['user'];
+    return user;
+  }
 
   @Post("refresh")
   @HttpCode(HttpStatus.OK)

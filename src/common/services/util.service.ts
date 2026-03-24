@@ -16,7 +16,7 @@ export class UtilService {
         return await bcrypt.compare(password, encryptedPassword);
     }
 
-    public async generateJWT(payload: any, expiresIn: any = '60s'): Promise<string> {
+    public async generateJWT(payload: any, expiresIn: any = '600s'): Promise<string> {
         const token = await this.jwtSvc.signAsync(payload, { secret: process.env.JWT_SECRET, expiresIn });
         return token;
     }
