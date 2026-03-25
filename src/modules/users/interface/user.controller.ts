@@ -18,7 +18,7 @@ export class UserController {
   @Post()
   @ApiOperation({ summary: 'Crear usuario' })
   public async insertUser(@Body() user: CreateUserDto) {
-    const encryptedPassword = await this.utilService.hashPassword(user.password);
+    const encryptedPassword = await this.utilService.hash(user.password);
     user.password = encryptedPassword;
     return await this.userService.insertUser(user);
   }

@@ -1,9 +1,10 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req, UnauthorizedException, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Req, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { ApiOperation } from '@nestjs/swagger';
 import { AuthDto } from '../dto/AuthDto';
 import { UtilService } from 'src/common/services/util.service';
 import { AuthGuard } from 'src/common/guards/auth.guard';
+import { AppException } from 'src/common/exceptions/app.exception';
 
 @Controller('api/auth')
 export class AuthController {
@@ -29,14 +30,18 @@ export class AuthController {
       // TODO: Obtener la informacion a enviar
       const { password, ...payload } = user
 
-      // TODO: Generar token de acceso por 60s
-      const jwt = await this.utilSvc.generateJWT(payload);
 
 
       // TODO: Generar refresh token por 7d
       const refresh = await this.utilSvc.generateJWT(payload, '7d');
+      const hashRT = await this.utilSvc.hash(refresh);
+      await this.authSvc.updateHash(payload.id, hashRT);
 
-      return { access_token: jwt, refresh_token: refresh }
+      // TODO: Generar token de acceso por 1h
+      payload.hash = hashRT;
+      const jwt = await this.utilSvc.generateJWT(payload, '1h');
+
+      return { access_token: jwt, refresh_token: hashRT }
     } else {
       throw new UnauthorizedException('El usuario y/o contraseña son incorrectos');
     }
@@ -52,11 +57,36 @@ export class AuthController {
 
   @Post("refresh")
   @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Recube un "Refresh token", valida que no haya expirado y entrega un nuevo "Access Token"' })
-  public async RefreshToken() { }
+  public async RefreshToken(@Req() request: any) {
+    // TODO: Obtener el usuario en sesion
+    const userSession = request['user'];
+    const user = await this.authSvc.getUserById(userSession.id);
+
+    if (!user || !user.hash) throw new AppException('Acceso denegado', HttpStatus.FORBIDDEN, '0');
+    //TODO: Comparar el token recibido con el token guardado
+    if (userSession.hash != user.hash) throw new AppException('Token invalido', HttpStatus.FORBIDDEN, '0');
+    //TODO: Si el token es valido se genera un nuevo token
+    return {
+      token: '',
+      refresh_token: ''
+    }
+  }
+
 
   @Post("logout")
   @HttpCode(HttpStatus.NO_CONTENT)
+  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Invalida los tokens en el lado del servidor y limpia los cookies' })
-  public async logout() { }
+  public async logout(@Req() request: any) {
+    const session = request['user'];
+    const user = await this.authSvc.updateHash(session.id, null);
+    return user;
+  }
 }
+
+
+//Realizar un frontend con este backend que hemos realizado usando cualquier framework, y que esten todo lo de seguridad implementado
+
+//hacer un metodo que devuelva los dos string en un objeto y mandar el objeto en el return del refresh

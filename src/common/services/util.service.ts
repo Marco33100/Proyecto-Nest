@@ -8,15 +8,15 @@ export class UtilService {
         private readonly jwtSvc: JwtService
     ) { }
 
-    public async hashPassword(password: string): Promise<string> {
-        return await bcrypt.hash(password, 10);
+    public async hash(text: string): Promise<string> {
+        return await bcrypt.hash(text, 10);
     }
 
     public async checkPassword(password: string, encryptedPassword: string): Promise<boolean> {
         return await bcrypt.compare(password, encryptedPassword);
     }
 
-    public async generateJWT(payload: any, expiresIn: any = '600s'): Promise<string> {
+    public async generateJWT(payload: any, expiresIn: any = '60s'): Promise<string> {
         const token = await this.jwtSvc.signAsync(payload, { secret: process.env.JWT_SECRET, expiresIn });
         return token;
     }

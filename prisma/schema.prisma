@@ -13,15 +13,16 @@ datasource db {
 }
 
 model User {
-  id       Int     @id @default(autoincrement())
-  name     String  @db.VarChar(150)
-  lastname String  @db.VarChar(400)
-  username String  @db.VarChar(150)
-  password String
-  created_at DateTime @default(now()) 
-  tasks    task[] 
+  id         Int      @id @default(autoincrement())
+  name       String   @db.VarChar(150)
+  lastname   String   @db.VarChar(400)
+  username   String   @db.VarChar(150)
+  password   String
+  hash       String?
+  created_at DateTime @default(now())
+  tasks      task[]
 
-  @@map("users") 
+  @@map("users")
 }
 
 model task {
@@ -32,5 +33,5 @@ model task {
   user_id     Int?
   user        User?    @relation(fields: [user_id], references: [id])
 
-  @@map("task") 
+  @@map("task")
 }
