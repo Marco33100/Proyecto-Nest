@@ -12,8 +12,20 @@ export class AuthController {
     private readonly utilSvc: UtilService
   ) { }
 
-  //POST /register/ 201
+  private async generateNewTokens(user: any) {
+    const { password, ...payload } = user;
 
+    const refresh = await this.utilSvc.generateJWT(payload, '7d');
+    const hashRT = await this.utilSvc.hash(refresh);
+    await this.authSvc.updateHash(payload.id, hashRT);
+
+    payload.hash = hashRT;
+    const jwt = await this.utilSvc.generateJWT(payload, '1h');
+
+    return { access_token: jwt, refresh_token: hashRT };
+  }
+
+  //POST /register/ 201
   @Post('login')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Verifica las credenciales y genera un AWT' })
@@ -29,8 +41,6 @@ export class AuthController {
     if (await this.utilSvc.checkPassword(password, user.password)) {
       // TODO: Obtener la informacion a enviar
       const { password, ...payload } = user
-
-
 
       // TODO: Generar refresh token por 7d
       const refresh = await this.utilSvc.generateJWT(payload, '7d');
@@ -58,7 +68,7 @@ export class AuthController {
   @Post("refresh")
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @ApiOperation({ summary: 'Recube un "Refresh token", valida que no haya expirado y entrega un nuevo "Access Token"' })
+  @ApiOperation({ summary: 'Recibe un "Refresh token", valida que no haya expirado y entrega un nuevo "Access Token"' })
   public async RefreshToken(@Req() request: any) {
     // TODO: Obtener el usuario en sesion
     const userSession = request['user'];
@@ -68,10 +78,7 @@ export class AuthController {
     //TODO: Comparar el token recibido con el token guardado
     if (userSession.hash != user.hash) throw new AppException('Token invalido', HttpStatus.FORBIDDEN, '0');
     //TODO: Si el token es valido se genera un nuevo token
-    return {
-      token: '',
-      refresh_token: ''
-    }
+    return await this.generateNewTokens(user);
   }
 
 
@@ -81,8 +88,7 @@ export class AuthController {
   @ApiOperation({ summary: 'Invalida los tokens en el lado del servidor y limpia los cookies' })
   public async logout(@Req() request: any) {
     const session = request['user'];
-    const user = await this.authSvc.updateHash(session.id, null);
-    return user;
+    await this.authSvc.updateHash(session.id, null);
   }
 }
 

@@ -3,7 +3,7 @@ import { Client } from 'pg';
 import { PrismaService } from 'src/prisma.service';
 import { CreateUserDto } from './../dto/create-user-dto';
 import { UpdateUserDto } from '../dto/update-user-dto';
-import { User } from '@prisma/client';
+import { User } from '../entity/user.entity';
 
 @Injectable()
 export class UsersService {
@@ -34,7 +34,7 @@ export class UsersService {
         });
     }
 
-    public async getUserById(id: number): Promise<any> {
+    public async getUserById(id: number): Promise<User | any> {
         const user = await this.prisma.user.findUniqueOrThrow({
             where: { id: id },
             select: {
@@ -49,7 +49,7 @@ export class UsersService {
         return user;
     }
 
-    public async insertUser(user: CreateUserDto): Promise<any> {
+    public async insertUser(user: CreateUserDto): Promise<User | any> {
         const newUser = await this.prisma.user.create({
             data: user,
             select: {
@@ -64,7 +64,7 @@ export class UsersService {
         return newUser;
     }
 
-    public async updateUser(id: number, userUpdated: UpdateUserDto): Promise<any> {
+    public async updateUser(id: number, userUpdated: UpdateUserDto): Promise<User | any> {
         const user = await this.prisma.user.update({
             where: { id },
             data: userUpdated,

@@ -17,7 +17,7 @@ export class UserController {
 
   @Post()
   @ApiOperation({ summary: 'Crear usuario' })
-  public async insertUser(@Body() user: CreateUserDto) {
+  public async insertUser(@Body() user: CreateUserDto): Promise<User | any> {
     const encryptedPassword = await this.utilService.hash(user.password);
     user.password = encryptedPassword;
     return await this.userService.insertUser(user);
@@ -36,7 +36,7 @@ export class UserController {
   @UseGuards(AuthGuard)
   @Get(':id')
   @ApiOperation({ summary: 'Obtener un usuario por su ID' })
-  public async getUserById(@Param('id', ParseIntPipe) id: number) {
+  public async getUserById(@Param('id', ParseIntPipe) id: number): Promise<User | any> {
     try {
       return await this.userService.getUserById(id);
     } catch (error) {
@@ -49,8 +49,14 @@ export class UserController {
   @ApiOperation({ summary: 'Actualizar un usuario' })
   public async updateUser(
     @Param('id', ParseIntPipe) id: number,
-    @Body() userUpdate: UpdateUserDto
-  ) {
+    @Body() userUpdate: UpdateUserDto,
+    @Req() request: any
+  ): Promise<User | any> {
+    const loggedUser = request['user'];
+    if (id !== loggedUser.id) {
+        throw new HttpException("No tienes permisos para modificar a otro usuario", HttpStatus.FORBIDDEN);
+    }
+
     try {
       return await this.userService.updateUser(id, userUpdate);
     } catch (error) {
@@ -62,7 +68,12 @@ export class UserController {
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Eliminar un usuario' })
-  public async deleteUser(@Param('id', ParseIntPipe) id: number): Promise<boolean> {
+  public async deleteUser(@Param('id', ParseIntPipe) id: number, @Req() request: any): Promise<boolean> {
+    const loggedUser = request['user'];
+    if (id !== loggedUser.id) {
+        throw new HttpException("No tienes permisos para eliminar a otro usuario", HttpStatus.FORBIDDEN);
+    }
+
     try {
       await this.userService.deleteUser(id);
       return true;
