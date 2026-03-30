@@ -58,11 +58,16 @@ export class UserController {
     }
 
     try {
+      // Si se envía una nueva contraseña, hashearla antes de guardar
+      if (userUpdate.password) {
+        userUpdate.password = await this.utilService.hash(userUpdate.password);
+      }
       return await this.userService.updateUser(id, userUpdate);
     } catch (error) {
       throw new HttpException("Error al actualizar el usuario. Verifica los datos o el ID.", HttpStatus.BAD_REQUEST);
     }
   }
+
 
   @UseGuards(AuthGuard)
   @Delete(':id')

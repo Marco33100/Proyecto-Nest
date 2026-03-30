@@ -21,7 +21,7 @@ export class TaskController {
     public async getTasks(@Req() request: any): Promise<Task[]> {
         const user = request['user'] as User;
         console.log(user);
-        return await this.tareaService.getTasks(user.id);
+        return await this.tareaService.getTasks(Number(user.id));
     }
 
     // %27%20OR%20%271%27=%271

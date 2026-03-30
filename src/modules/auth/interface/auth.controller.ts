@@ -59,11 +59,15 @@ export class AuthController {
 
   @Get("me")
   @UseGuards(AuthGuard)
-  @ApiOperation({ summary: 'Extrae el ID del usuario desde el token y busca la informacion' })
+  @ApiOperation({ summary: 'Extrae el ID del usuario desde el token y busca la informacion actualizada en la DB' })
   public async GetProfile(@Req() request: any) {
-    const user = request['user'];
-    return user;
+    const session = request['user'];
+    const user = await this.authSvc.getUserById(session.id);
+    if (!user) throw new UnauthorizedException('Usuario no encontrado');
+    const { password, hash, ...safeUser } = user;
+    return safeUser;
   }
+
 
   @Post("refresh")
   @HttpCode(HttpStatus.OK)
