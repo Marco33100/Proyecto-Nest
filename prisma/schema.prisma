@@ -21,6 +21,7 @@ model User {
   hash       String?
   created_at DateTime @default(now())
   tasks      task[]
+  logs       Logs[]
 
   @@map("users")
 }
@@ -34,4 +35,18 @@ model task {
   user        User?    @relation(fields: [user_id], references: [id])
 
   @@map("task")
+}
+
+model Logs {
+  id         Int      @id @default(autoincrement())
+  statusCode Int
+  timestamp  DateTime
+  path       String   @db.Text
+  error      String   @db.Text
+  errorCode  String   @db.Text
+  session_id Int?
+
+  user User? @relation(fields: [session_id], references: [id])
+
+  @@map("logs")
 }
